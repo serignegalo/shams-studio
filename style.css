@@ -199,6 +199,9 @@ h2{font-size:clamp(28px,4vw,42px);margin-bottom:16px;}
 /* PRICING */
 .pricing{background:var(--dark);}
 .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:50px;}
+.pricing-grid.cols-2{grid-template-columns:repeat(2,1fr);max-width:760px;margin-left:auto;margin-right:auto;}
+.pricing-subtitle{font-size:26px;margin-top:70px;color:var(--white);}
+.price-card .service-icon{font-size:34px;margin-bottom:12px;}
 .price-card{
   background:var(--black);border:1px solid #232323;border-radius:8px;
   padding:40px 32px;text-align:center;position:relative;transition:.3s;
@@ -306,7 +309,7 @@ h2{font-size:clamp(28px,4vw,42px);margin-bottom:16px;}
   .about-img{height:340px;}
   .services-grid{grid-template-columns:repeat(2,1fr);}
   .gallery{grid-template-columns:repeat(2,1fr);}
-  .pricing-grid{grid-template-columns:1fr;}
+  .pricing-grid,.pricing-grid.cols-2{grid-template-columns:1fr;}
   .price-card.featured{transform:none;}
 }
 @media(max-width:768px){
