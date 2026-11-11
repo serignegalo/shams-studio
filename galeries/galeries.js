@@ -14,7 +14,9 @@
     droite: ic('<path d="M9 5l7 7-7 7"/>'),
     cadenas: ic('<rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>'),
     envoyer: ic('<path d="M4 12 20 4l-4 16-4-7-8-1Z"/><path d="m12 13 8-9"/>'),
-    lecture: ic('<path d="M8 5.5v13l11-6.5-11-6.5Z"/>')
+    lecture: ic('<path d="M8 5.5v13l11-6.5-11-6.5Z"/>'),
+    choisir: ic('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'),
+    coche: ic('<path d="m6.5 12.5 3.5 3.5 7.5-8"/>')
   };
 
   /* ---------- Démonstration (photos du portfolio) ---------- */
@@ -105,6 +107,13 @@
       const voulu = pixels * (devicePixelRatio || 1);
       return image.TAILLES.find(l => l >= voulu) || 1600;
     },
+    // Le fichier d'origine (pleine qualité, avec ses données Exif) : Google l'autorise
+    // en téléchargement depuis le site grâce au suffixe « =d » du lien de miniature
+    original(p) {
+      if (DEMO) return image.url(p);
+      return p.t ? `${p.t}=d` : '';
+    },
+    // Les vidéos restent téléchargées depuis Google Drive
     telechargement(p) {
       if (DEMO) return image.url(p);
       return `https://drive.google.com/uc?export=download&id=${p.id}`;
@@ -202,6 +211,140 @@
 
   function lienWhatsapp(texte) {
     return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texte)}`;
+  }
+
+  /* ---------- Enregistrement des photos sur l'appareil ---------- */
+  // Un site ne peut pas écrire directement dans l'app Photos. Sur iPhone/iPad, la feuille de
+  // partage d'iOS propose « Enregistrer X images », qui les range dans Photos ; ailleurs, on
+  // télécharge le fichier (sur Android, le dossier Téléchargements apparaît dans la Galerie).
+  const surIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const LOT_IOS = 10; // au-delà, Safari peut manquer de mémoire avec des originaux de 10 à 15 Mo
+  const TYPES_FICHIER = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', gif: 'image/gif' };
+
+  async function recupererOriginal(p) {
+    const adresses = [image.original(p), !DEMO && p.t ? `${p.t}=s0` : ''].filter(Boolean);
+    for (const adresse of adresses) {
+      try {
+        const rep = await fetch(adresse, { referrerPolicy: 'no-referrer' });
+        if (rep.ok) {
+          const ext = (p.nom.split('.').pop() || '').toLowerCase();
+          return new File([await rep.blob()], p.nom, { type: TYPES_FICHIER[ext] || 'image/jpeg' });
+        }
+      } catch { /* adresse suivante */ }
+    }
+    throw new Error(p.nom);
+  }
+
+  function enregistrerFichier(fichier) {
+    const url = URL.createObjectURL(fichier);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fichier.name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  // Récupère les fichiers 3 par 3 (plus rapide qu'un par un, sans saturer le téléphone)
+  async function parGroupes(elements, faire, simultanes = 3) {
+    const resultats = new Array(elements.length);
+    let suivant = 0;
+    await Promise.all(Array.from({ length: Math.min(simultanes, elements.length) }, async () => {
+      while (suivant < elements.length) { const i = suivant++; resultats[i] = await faire(elements[i], i); }
+    }));
+    return resultats;
+  }
+
+  // Fenêtre de progression ; renvoie true si tout s'est bien passé
+  function telechargerPhotos(photos) {
+    photos = photos.filter(p => !p.video);
+    if (!photos.length) return Promise.resolve(false);
+    const viaPartage = surIOS && !!navigator.canShare;
+    const dlg = document.createElement('dialog');
+    dlg.className = 'envoi telechargement';
+    dlg.innerHTML = `
+      <h2>${photos.length > 1 ? `Téléchargement de ${photos.length} photos` : 'Téléchargement de la photo'}</h2>
+      <p class="tl-etat" aria-live="polite">Préparation…</p>
+      <div class="tl-progression"><span></span></div>
+      <p class="tl-aide">${viaPartage
+        ? 'Les photos sont récupérées en pleine qualité. Touchez ensuite « Enregistrer dans Photos », puis « Enregistrer les images ».'
+        : 'Les photos sont téléchargées en pleine qualité. Sur Android, elles apparaissent dans votre Galerie (dossier Téléchargements).'}</p>
+      <div class="envoi-actions">
+        <button type="button" class="btn btn-outline tl-annuler">Annuler</button>
+        <button type="button" class="btn btn-primary tl-action" hidden></button>
+      </div>`;
+    document.body.append(dlg);
+    const etat = dlg.querySelector('.tl-etat');
+    const jauge = dlg.querySelector('.tl-progression span');
+    const action = dlg.querySelector('.tl-action');
+    const annuler = dlg.querySelector('.tl-annuler');
+    let annule = false;
+    let faits = 0;
+    const echecs = [];
+    const majJauge = () => { jauge.style.width = Math.round(faits / photos.length * 100) + '%'; };
+    annuler.addEventListener('click', () => { annule = true; dlg.close(); });
+    dlg.addEventListener('cancel', () => { annule = true; });
+    dlg.addEventListener('close', () => dlg.remove());
+    dlg.showModal();
+
+    // L'ouverture de la feuille de partage exige un toucher de l'utilisateur
+    const attendreToucher = texte => new Promise(resolve => {
+      action.textContent = texte;
+      action.hidden = false;
+      action.focus();
+      action.onclick = () => { action.hidden = true; resolve(); };
+      dlg.addEventListener('close', resolve, { once: true });
+    });
+
+    async function preparer(lot) {
+      const fichiers = await parGroupes(lot, async p => {
+        if (annule) return null;
+        try { return await recupererOriginal(p); } catch { echecs.push(p.nom); return null; } finally {
+          faits++; majJauge();
+          etat.textContent = `Préparation : ${faits} / ${photos.length}`;
+        }
+      });
+      return fichiers.filter(Boolean);
+    }
+
+    return (async () => {
+      if (viaPartage) {
+        for (let debut = 0; debut < photos.length && !annule; debut += LOT_IOS) {
+          const fichiers = await preparer(photos.slice(debut, debut + LOT_IOS));
+          if (annule || !fichiers.length) continue;
+          const lots = Math.ceil(photos.length / LOT_IOS);
+          etat.textContent = lots > 1
+            ? `Lot ${debut / LOT_IOS + 1} sur ${lots} prêt (${fichiers.length} photo${fichiers.length > 1 ? 's' : ''})`
+            : `${pluriel(fichiers.length, 'photo')} prête${fichiers.length > 1 ? 's' : ''}`;
+          await attendreToucher(`Enregistrer ${fichiers.length > 1 ? fichiers.length + ' photos' : 'la photo'} dans Photos`);
+          if (annule) break;
+          if (navigator.canShare({ files: fichiers })) {
+            try { await navigator.share({ files: fichiers }); } catch { /* feuille fermée : on passe au lot suivant */ }
+          } else {
+            fichiers.forEach(enregistrerFichier);
+          }
+        }
+      } else {
+        await parGroupes(photos, async p => {
+          if (annule) return;
+          try { enregistrerFichier(await recupererOriginal(p)); } catch { echecs.push(p.nom); } finally {
+            faits++; majJauge();
+            etat.textContent = `Téléchargement : ${faits} / ${photos.length}`;
+          }
+        });
+      }
+      if (annule) return false;
+      const reussies = photos.length - echecs.length;
+      etat.textContent = echecs.length
+        ? `${pluriel(reussies, 'photo')} sur ${photos.length} enregistrée${reussies > 1 ? 's' : ''}. Échec : ${echecs.join(', ')}`
+        : (viaPartage ? `Terminé : retrouvez ${reussies > 1 ? 'vos photos' : 'votre photo'} dans l’app Photos.` : `Terminé : ${pluriel(reussies, 'photo')} dans vos Téléchargements.`);
+      dlg.querySelector('.tl-aide').hidden = true;
+      annuler.textContent = 'Fermer';
+      annuler.classList.replace('btn-outline', 'btn-primary');
+      annuler.focus();
+      return !echecs.length;
+    })();
   }
 
   if (DEMO) {
@@ -312,6 +455,8 @@
       for (const id of favoris) if (!parId.has(id)) favoris.delete(id);
       let ongletActif = 0; // index d'ensemble, ou 'favoris'
       let affichees = [];
+      let modeChoix = false; // mode « Sélectionner » : un toucher coche la photo au lieu de l'ouvrir
+      const choisies = new Set();
 
       zone.innerHTML = heros(g, `
           <p class="heros-compte">${[
@@ -325,10 +470,17 @@
             <p class="barre-titre">${echapper(g.titre)}</p>
             <nav class="onglets" id="onglets" aria-label="Sections de la galerie"></nav>
             <div class="barre-actions">
-              ${g.telechargement ? `<button class="bouton-icone" id="tout-telecharger" title="Tout télécharger">${ICONES.telecharger}<span>Tout télécharger</span></button>` : ''}
+              ${g.telechargement ? `<button class="bouton-icone bouton-choisir" id="choisir" title="Sélectionner des photos à télécharger">${ICONES.choisir}<span>Sélectionner</span></button>
+              <button class="bouton-icone" id="tout-telecharger" title="Tout télécharger (dossier Google Drive)">${ICONES.telecharger}<span>Tout télécharger</span></button>` : ''}
               <button class="bouton-icone" id="partager" title="Partager la galerie">${ICONES.partager}<span>Partager</span></button>
             </div>
           </div>
+          ${g.telechargement ? `<div class="barre-choix" role="toolbar" aria-label="Sélection de photos">
+            <button class="bouton-icone" id="choix-annuler">${ICONES.fermer}<span>Annuler</span></button>
+            <p class="choix-compte" id="choix-compte" aria-live="polite"></p>
+            <button class="choix-tout" id="choix-tout"></button>
+            <button class="btn btn-primary choix-telecharger" id="choix-telecharger" disabled>${ICONES.telecharger}<span>Télécharger</span></button>
+          </div>` : ''}
         </div>
         <section class="photos" id="photos" aria-live="polite"></section>
         <div class="selection" id="selection" hidden>
@@ -365,6 +517,8 @@
         }
         conteneur.innerHTML = '';
         conteneur.append(...affichees.map((p, i) => vignette(p, i)));
+        if (modeChoix) conteneur.querySelectorAll('.vignette:not(.vignette-video) .vignette-ouvrir').forEach(b => b.setAttribute('aria-pressed', choisies.has(b.closest('.vignette').dataset.id)));
+        majChoix();
         mettreEnPage();
         observateur.disconnect();
         conteneur.querySelectorAll('.vignette').forEach(fig => observateur.observe(fig));
@@ -387,20 +541,25 @@
 
       function vignette(p, i) {
         const fig = document.createElement('figure');
-        fig.className = p.video ? 'vignette vignette-video' : 'vignette';
+        fig.className = (p.video ? 'vignette vignette-video' : 'vignette') + (choisies.has(p.id) ? ' choisie' : '');
         fig.dataset.id = p.id;
         fig.innerHTML = `
           <button class="vignette-ouvrir" aria-label="${p.video ? 'Lire la vidéo' : 'Agrandir'} ${echapper(p.nom)}">
             <img alt="" decoding="async">
             ${p.video ? `<span class="video-lecture">${ICONES.lecture}</span>
-            <span class="video-badge">${ICONES.lecture}Vidéo${p.duree ? ' · ' + duree(p.duree) : ''}</span>` : ''}
+            <span class="video-badge">${ICONES.lecture}Vidéo${p.duree ? ' · ' + duree(p.duree) : ''}</span>` : `<span class="coche">${ICONES.coche}</span>`}
           </button>
           <div class="vignette-actions">
             <button class="bouton-coeur" aria-pressed="${favoris.has(p.id)}" aria-label="Favori">${ICONES.coeur}</button>
-            ${g.telechargement ? `<a class="bouton-dl" href="${image.telechargement(p)}" download="${echapper(p.nom)}" aria-label="Télécharger">${ICONES.telecharger}</a>` : ''}
+            ${g.telechargement ? `<button class="bouton-dl" aria-label="Télécharger ${echapper(p.nom)}">${ICONES.telecharger}</button>` : ''}
           </div>`;
-        fig.querySelector('.vignette-ouvrir').addEventListener('click', () => lightbox.ouvrir(i));
+        fig.querySelector('.vignette-ouvrir').addEventListener('click', () => {
+          if (!modeChoix) lightbox.ouvrir(i);
+          else if (p.video) toast('Les vidéos se téléchargent depuis la visionneuse');
+          else basculerChoix(p, fig);
+        });
         fig.querySelector('.bouton-coeur').addEventListener('click', () => basculerFavori(p.id));
+        fig.querySelector('.bouton-dl')?.addEventListener('click', () => telechargerUne(p));
         return fig;
       }
 
@@ -449,8 +608,86 @@
 
       function majSelection() {
         const n = favoris.size;
-        $('#selection').hidden = n === 0;
+        $('#selection').hidden = n === 0 || modeChoix;
         $('#selection-texte').textContent = `${n} favori${n > 1 ? 's' : ''}`;
+      }
+
+      /* ----- Sélection de photos à télécharger ----- */
+      const photosAffichees = () => affichees.filter(p => !p.video);
+
+      function basculerModeChoix(actif) {
+        modeChoix = actif;
+        if (!actif) {
+          choisies.clear();
+          conteneur.querySelectorAll('.vignette.choisie').forEach(f => f.classList.remove('choisie'));
+        }
+        $('#barre').classList.toggle('en-choix', actif);
+        conteneur.classList.toggle('en-choix', actif);
+        conteneur.querySelectorAll('.vignette:not(.vignette-video) .vignette-ouvrir').forEach(b => {
+          if (actif) b.setAttribute('aria-pressed', choisies.has(b.closest('.vignette').dataset.id));
+          else b.removeAttribute('aria-pressed');
+        });
+        majSelection();
+        majChoix();
+        if (actif) {
+          // Amène le haut des photos sous la barre si on est encore sur la couverture
+          const haut = conteneur.getBoundingClientRect().top + scrollY - $('#barre').offsetHeight;
+          if (scrollY < haut) scrollTo({ top: haut, behavior: 'smooth' });
+          $('#choix-annuler').focus({ preventScroll: true });
+        } else {
+          $('#choisir').focus({ preventScroll: true });
+        }
+      }
+
+      function basculerChoix(p, fig) {
+        choisies.has(p.id) ? choisies.delete(p.id) : choisies.add(p.id);
+        fig.classList.toggle('choisie', choisies.has(p.id));
+        fig.querySelector('.vignette-ouvrir').setAttribute('aria-pressed', choisies.has(p.id));
+        majChoix();
+      }
+
+      function majChoix() {
+        if (!$('#choix-compte')) return;
+        const n = choisies.size;
+        $('#choix-compte').textContent = n ? `${n} sélectionnée${n > 1 ? 's' : ''}` : 'Touchez les photos';
+        const visibles = photosAffichees();
+        const toutCoche = visibles.length > 0 && visibles.every(p => choisies.has(p.id));
+        // Libellés courts sur téléphone (« court »), complets ailleurs (« long »)
+        $('#choix-tout').innerHTML = toutCoche
+          ? '<span class="court">Aucune</span><span class="long">Tout désélectionner</span>'
+          : '<span class="court">Tout</span><span class="long">Tout sélectionner</span>';
+        const bouton = $('#choix-telecharger');
+        bouton.disabled = n === 0;
+        bouton.querySelector('span').innerHTML = `<span class="long">Télécharger</span>${n ? ` (${n})` : ''}`;
+        bouton.setAttribute('aria-label', n ? `Télécharger ${n} photo${n > 1 ? 's' : ''}` : 'Télécharger');
+      }
+
+      async function telechargerUne(p) {
+        if (p.video) { window.open(image.telechargement(p), '_blank', 'noopener'); return; }
+        await telechargerPhotos([p]);
+      }
+
+      if (g.telechargement) {
+        $('#choisir').addEventListener('click', () => basculerModeChoix(true));
+        $('#choix-annuler').addEventListener('click', () => basculerModeChoix(false));
+        $('#choix-tout').addEventListener('click', () => {
+          const visibles = photosAffichees();
+          const toutCoche = visibles.every(p => choisies.has(p.id));
+          visibles.forEach(p => {
+            toutCoche ? choisies.delete(p.id) : choisies.add(p.id);
+            const fig = conteneur.querySelector(`.vignette[data-id="${CSS.escape(p.id)}"]`);
+            if (fig) { fig.classList.toggle('choisie', choisies.has(p.id)); fig.querySelector('.vignette-ouvrir').setAttribute('aria-pressed', choisies.has(p.id)); }
+          });
+          majChoix();
+        });
+        $('#choix-telecharger').addEventListener('click', async () => {
+          // Dans l'ordre de la galerie, pas dans l'ordre des clics
+          const liste = toutes.filter(p => choisies.has(p.id));
+          if (await telechargerPhotos(liste)) basculerModeChoix(false);
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && modeChoix && !lightbox.ouverte() && !document.querySelector('dialog[open]')) basculerModeChoix(false);
+        });
       }
 
       /* ----- Visionneuse plein écran ----- */
@@ -466,7 +703,7 @@
             <span class="lb-compteur" id="lb-compteur"></span>
             <div class="lb-actions">
               <button class="bouton-coeur" id="lb-coeur" aria-label="Favori">${ICONES.coeur}</button>
-              ${g.telechargement ? `<a class="bouton-icone" id="lb-dl" aria-label="Télécharger" download>${ICONES.telecharger}</a>` : ''}
+              ${g.telechargement ? `<button class="bouton-icone" id="lb-dl" aria-label="Télécharger">${ICONES.telecharger}</button>` : ''}
               <button class="bouton-icone" id="lb-fermer" aria-label="Fermer">${ICONES.fermer}</button>
             </div>
           </div>
@@ -500,8 +737,6 @@
           }
           img.alt = p.nom;
           $('#lb-compteur', el).textContent = `${index + 1} / ${affichees.length}`;
-          const dl = $('#lb-dl', el);
-          if (dl) { dl.href = image.telechargement(p); dl.setAttribute('download', p.nom); }
           majCoeur();
           [index + 1, index - 1].forEach(j => { const v = affichees[j]; if (v && !v.video) chargeur.charger(new Image(), v, largeurHD()); });
         }
@@ -524,6 +759,7 @@
         $('#lb-suiv', el).addEventListener('click', () => aller(1));
         $('#lb-fermer', el).addEventListener('click', fermer);
         $('#lb-coeur', el).addEventListener('click', () => basculerFavori(affichees[index].id));
+        $('#lb-dl', el)?.addEventListener('click', () => telechargerUne(affichees[index]));
         $('.lb-scene', el).addEventListener('click', e => { if (e.target === e.currentTarget) fermer(); });
         document.addEventListener('keydown', e => {
           if (el.hidden) return;

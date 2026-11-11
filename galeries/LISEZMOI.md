@@ -88,7 +88,15 @@ Juste après l'envoi, Drive peut mettre quelques minutes à préparer la vidéo 
 ## Ce que peut faire le client
 
 - Parcourir les photos en grille, les ouvrir en plein écran (flèches du clavier, glisser au doigt).
-- Télécharger une photo, ou **Tout télécharger** (ouvre le dossier Drive, bouton « Tout télécharger » → fichier ZIP).
+- **Sélectionner** (bouton en haut de l'album, qui reste visible au défilement) : cocher des photos,
+  ou « Tout sélectionner », puis **Télécharger** — en qualité d'origine.
+  - iPhone/iPad : bouton « Enregistrer dans Photos » → feuille iOS « Enregistrer les images » → app Photos
+    (par lots de 10 photos, pour ne pas saturer la mémoire du téléphone).
+  - Android : dossier Téléchargements, visible dans la Galerie / Google Photos.
+  - Ordinateur : dossier Téléchargements.
+- Télécharger une seule photo (bouton sur la photo ou dans la visionneuse), même fonctionnement.
+- **Tout télécharger** : ouvre le dossier Drive, bouton « Tout télécharger » → fichier ZIP (pratique sur ordinateur).
+- Les vidéos ne se sélectionnent pas : elles se téléchargent depuis la visionneuse (via Google Drive).
 - Ajouter des photos en **favoris** puis **Envoyer ma sélection** : vous recevez un e-mail
   avec la liste des fichiers, et un fichier `Sélection – Nom – date.txt` est créé dans le dossier
   de la galerie. Le client peut aussi envoyer la liste par WhatsApp.
