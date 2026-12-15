@@ -49,6 +49,7 @@ function doGet(e) {
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
+    if (d.type === 'presence') return json(enregistrerPresence(d));
     const g = trouverGalerie(d.g);
     if (!g) return json({ erreur: 'Galerie introuvable' });
     if (g.reglages.code && !codeValide(g.reglages.code, d.code)) return json({ erreur: 'Code invalide' });
@@ -70,6 +71,43 @@ function doPost(e) {
   } catch (err) {
     return json({ erreur: String(err.message || err) });
   }
+}
+
+// Confirmation de présence envoyée depuis une page d'invitation (invitations/…).
+// Une ligne par réponse dans « Confirmations – <album>.csv », rangé dans le dossier racine
+// (privé) et non dans le dossier de l'album, qui est partagé par lien.
+function enregistrerPresence(d) {
+  if (d.site) return { ok: true }; // champ piège : rempli seulement par les robots
+  const g = trouverGalerie(d.g);
+  if (!g) return { erreur: 'Invitation introuvable' };
+  const champ = (valeur, max) => String(valeur || '').replace(/\s+/g, ' ').trim().slice(0, max);
+  const nom = champ(d.nom, 120);
+  if (!nom) return { erreur: 'Nom manquant' };
+  const reponse = d.present === 'oui' ? 'Présent' : 'Absent';
+  const valeurs = [horodatage(), nom, champ(d.telephone, 40), champ(d.email, 120), reponse, champ(d.nombre, 2), champ(d.message, 1000)];
+  const ligne = valeurs.map(v => '"' + v.replace(/"/g, '""') + '"').join(';');
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(10000);
+  try {
+    const racine = DriveApp.getFolderById(RACINE_ID);
+    const nomFichier = 'Confirmations – ' + g.titre + '.csv';
+    const existants = racine.getFilesByName(nomFichier);
+    if (existants.hasNext()) {
+      const fichier = existants.next();
+      fichier.setContent(fichier.getBlob().getDataAsString('UTF-8') + '\n' + ligne);
+    } else {
+      // Le BOM permet à Excel d'afficher correctement les accents
+      racine.createFile(nomFichier, '﻿"Date";"Nom";"Téléphone";"E-mail";"Réponse";"Personnes";"Message"\n' + ligne, 'text/csv');
+    }
+  } finally {
+    verrou.releaseLock();
+  }
+  if (EMAIL_STUDIO.indexOf('@') > 0) {
+    const titres = ['Date', 'Nom', 'Téléphone', 'E-mail', 'Réponse', 'Personnes', 'Message'];
+    MailApp.sendEmail(EMAIL_STUDIO, 'Confirmation de présence – ' + g.titre + ' – ' + nom + ' (' + reponse + ')',
+      titres.map((t, i) => t + ' : ' + valeurs[i]).join('\n'));
+  }
+  return { ok: true };
 }
 
 /* ---------- Collections ---------- */
