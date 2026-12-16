@@ -45,10 +45,10 @@
   /* ----- Calendrier ----- */
   const format = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const details = `El Fallou Dioum & Amy Gueye ont la joie de vous inviter à leur mariage, à partir de 16 h 30.\n${location.href.split('#')[0]}`;
-  $('agenda-google').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+  if ($('agenda-google')) $('agenda-google').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
     action: 'TEMPLATE', text: TITRE, dates: `${format(DEBUT)}/${format(FIN)}`, location: LIEU, details
   });
-  $('agenda-ics').addEventListener('click', () => {
+  $('agenda-ics')?.addEventListener('click', () => {
     const echapper = t => t.replace(/[\\,;]/g, c => '\\' + c).replace(/\n/g, '\\n');
     const ics = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Shams Studio//Invitation//FR', 'BEGIN:VEVENT',
