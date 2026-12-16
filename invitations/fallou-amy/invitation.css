@@ -13,6 +13,7 @@
   --trait-clair:rgba(216,185,127,.4);
   --display:'Bodoni Moda', 'Didot', Georgia, serif;
   --script:'Pinyon Script', cursive;
+  --pinceau:'Comforter Brush', 'Pinyon Script', cursive;
   --texte:'Jost', 'Helvetica Neue', Arial, sans-serif;
   --gouttiere:max(18px, env(safe-area-inset-left, 0px));
   color-scheme:light;
@@ -77,8 +78,8 @@ h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(
 .ouverture-centre{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px var(--gouttiere);text-align:center;color:var(--ivoire);transition:opacity .45s,transform .45s}
 .ouverte .ouverture-centre{opacity:0;transform:scale(.94)}
 .ouverture-sur{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--champagne)}
-.ouverture-noms{font-family:var(--display);font-style:italic;font-size:clamp(34px,9vw,46px);line-height:1.1;margin-top:6px}
-.ouverture-noms i,.pied-noms i{font-style:italic;font-size:.8em;color:var(--champagne);margin:0 4px}
+.ouverture-noms{font-family:var(--pinceau);font-style:normal;font-weight:400;font-size:clamp(50px,14vw,74px);line-height:1.15;margin-top:2px;padding:0 .12em}
+.ouverture-noms i,.pied-noms i{font-style:normal;font-size:.85em;color:var(--champagne);margin:0 .12em}
 .ouverture-date{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--champagne);margin-bottom:10px}
 
 /* Fond lumineux derrière le centre */
@@ -147,8 +148,8 @@ h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(
 .cadre-rond img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:center;border-radius:50%}
 @keyframes tourne{to{transform:rotate(360deg)}}
 .annonce{font-family:var(--display);font-style:italic;font-size:clamp(16px,3vw,19px);color:var(--gris)}
-.noms{display:flex;flex-direction:column;align-items:center;font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(50px,12vw,92px);line-height:1;color:var(--emeraude);margin:10px 0 12px}
-.noms i{font-family:var(--display);font-style:italic;font-size:.5em;line-height:1.3;color:var(--or-fonce)}
+.noms{display:flex;flex-direction:column;align-items:center;font-family:var(--pinceau);font-style:normal;font-weight:400;font-size:clamp(64px,17vw,116px);line-height:.95;color:var(--emeraude);margin:10px 0 12px}
+.noms i{font-family:var(--pinceau);font-style:normal;font-size:.6em;line-height:1.1;color:var(--or-fonce)}
 .noms-complets{font-size:12px;font-weight:500;letter-spacing:4px;text-transform:uppercase;color:var(--or-fonce)}
 .date-bloc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;margin:26px auto 8px;min-width:min(320px,86vw)}
 .date-bloc span{font-size:12px;letter-spacing:3px;text-transform:uppercase;line-height:1.5;padding:8px 0;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}
@@ -226,7 +227,7 @@ h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(
 .medaillon-petit span{font-size:20px}
 .medaillon-petit i{font-size:15px}
 .medaillon-petit::before{inset:6px}
-.pied-noms{font-family:var(--display);font-style:italic;font-size:32px;color:var(--ivoire);line-height:1.2;margin-bottom:8px}
+.pied-noms{font-family:var(--pinceau);font-style:normal;font-size:46px;color:var(--ivoire);line-height:1.2;margin-bottom:8px}
 .pied a{color:var(--champagne)}
 
 @media (max-width:640px){
