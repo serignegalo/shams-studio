@@ -14,20 +14,52 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Pinyon+Script&family=Jost:wght@300;400;500&family=Amiri&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="invitation.css?v=6">
+<link rel="stylesheet" href="invitation.css?v=7">
 </head>
 <body class="fermee">
 
 <!-- Ouverture : deux portes battantes -->
 <div class="ouverture" id="enveloppe" role="dialog" aria-modal="true" aria-label="Invitation d’El Fallou et Amy">
-  <div class="porte porte-g"></div>
-  <div class="porte porte-d"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ornement" viewBox="0 0 120 120">
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M6 114V42Q6 6 42 6h72" stroke-width="1.3"/>
+        <path d="M15 114V50Q15 15 50 15h64" stroke-width=".7" opacity=".6"/>
+        <path d="M42 6c-6 14 2 26 14 22 10-3 8-16-1-15-6 1-6 9 0 9"/>
+        <path d="M6 42c14-6 26 2 22 14-3 10-16 8-15-1 1-6 9-6 9 0"/>
+        <path d="M30 30c10-10 26-12 40-6M30 30c-10 10-12 26-6 40" opacity=".8"/>
+        <path d="M70 24c6-6 14-6 20-2-6 5-14 6-20 2zM24 70c-6 6-6 14-2 20 5-6 6-14 2-20z" fill="currentColor" fill-opacity=".25"/>
+      </g>
+      <g fill="currentColor"><circle cx="6" cy="114" r="2.2"/><circle cx="114" cy="6" r="2.2"/><circle cx="30" cy="30" r="2.4"/></g>
+    </symbol>
+  </svg>
+  <div class="porte porte-g">
+    <svg class="coin coin-hg"><use href="#ornement"/></svg>
+    <svg class="coin coin-bg"><use href="#ornement"/></svg>
+  </div>
+  <div class="porte porte-d">
+    <svg class="coin coin-hd"><use href="#ornement"/></svg>
+    <svg class="coin coin-bd"><use href="#ornement"/></svg>
+  </div>
+  <div class="rai" aria-hidden="true"></div>
+  <div class="eclats" aria-hidden="true">
+    <i style="--x:6%;--s:5px;--d:11s;--t:-2s"></i><i style="--x:14%;--s:3px;--d:9s;--t:-6s"></i>
+    <i style="--x:22%;--s:6px;--d:13s;--t:-1s"></i><i style="--x:31%;--s:3px;--d:10s;--t:-8s"></i>
+    <i style="--x:39%;--s:4px;--d:12s;--t:-4s"></i><i style="--x:46%;--s:2px;--d:8s;--t:-3s"></i>
+    <i style="--x:54%;--s:5px;--d:14s;--t:-9s"></i><i style="--x:61%;--s:3px;--d:9s;--t:-5s"></i>
+    <i style="--x:69%;--s:6px;--d:12s;--t:-7s"></i><i style="--x:76%;--s:2px;--d:10s;--t:-1s"></i>
+    <i style="--x:84%;--s:4px;--d:13s;--t:-10s"></i><i style="--x:92%;--s:3px;--d:11s;--t:-4s"></i>
+    <i style="--x:10%;--s:2px;--d:15s;--t:-12s"></i><i style="--x:50%;--s:3px;--d:16s;--t:-14s"></i>
+    <i style="--x:88%;--s:5px;--d:15s;--t:-6s"></i><i style="--x:27%;--s:4px;--d:17s;--t:-15s"></i>
+  </div>
   <div class="ouverture-centre">
-    <p class="ouverture-sur">Vous êtes invités au mariage de</p>
-    <div class="medaillon" aria-hidden="true"><span>EF</span><i>&amp;</i><span>A</span></div>
-    <p class="ouverture-noms">El Fallou <i>&amp;</i> Amy</p>
-    <p class="ouverture-date">19 · 12 · 2026</p>
-    <button class="bouton bouton-clair" id="ouvrir">Ouvrir l’invitation</button>
+    <p class="bismillah" lang="ar" dir="rtl" style="--i:0">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+    <p class="ouverture-sur" style="--i:1">Vous êtes invités au mariage de</p>
+    <div class="medaillon-halo" style="--i:2"><div class="medaillon" aria-hidden="true"><span>EF</span><i>&amp;</i><span>A</span></div></div>
+    <p class="ouverture-noms" style="--i:3">El Fallou <i>&amp;</i> Amy</p>
+    <span class="filet" style="--i:4" aria-hidden="true"></span>
+    <p class="ouverture-date" style="--i:5">Samedi 19 décembre 2026</p>
+    <button class="bouton bouton-clair bouton-brille" id="ouvrir" style="--i:6">Ouvrir l’invitation</button>
   </div>
 </div>
 
@@ -93,7 +125,7 @@
       <p class="contacts-titre">Infos &amp; itinéraire</p>
       <p class="texte">Pour toute question ou pour vous aider à trouver le lieu, appelez-nous :</p>
       <div class="contacts-liste">
-        <a class="tel" href="tel:+221781220570"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>+221 78 122 05 70</a>
+        <a class="tel" href="tel:+221776212372"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>+221 77 621 23 72</a>
         <a class="tel" href="tel:+221772734973"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>+221 77 273 49 73</a>
         <a class="tel" href="tel:+221776131745"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>+221 77 613 17 45</a>
       </div>
@@ -110,7 +142,6 @@
     </div>
     <div class="photos-duo">
       <img class="photo-arche" src="img/moment-assis.jpg" alt="El Fallou et Amy, assis devant le miroir" loading="lazy">
-      <img class="photo-entiere" src="img/moment-annee.jpg" alt="Leur année 2026, de juillet à décembre" loading="lazy">
     </div>
   </section>
 
