@@ -2,7 +2,7 @@
   // Réglages de l'invitation
   const DEBUT = new Date('2026-12-19T16:30:00Z'); // 16 h 30 à Dakar (UTC+0)
   const FIN = new Date('2026-12-20T00:00:00Z');
-  const TITRE = 'Mariage de Fallou Dioum & Amy Gueye';
+  const TITRE = 'Mariage d’El Fallou Dioum & Amy Gueye';
   const LIEU = 'Cité Fadia, derrière le Lycée LPA';
   const ALBUM = 'mariage-fallou-et-amy'; // lien de l'album dans les galeries
   const API = (window.GALERIES_CONFIG || {}).api;
@@ -15,10 +15,10 @@
     setTimeout(() => {
       document.body.classList.remove('fermee');
       $('enveloppe').hidden = true;
-    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2300);
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2200);
   }
   $('ouvrir').addEventListener('click', ouvrir);
-  $('enveloppe').addEventListener('click', e => { if (e.target.closest('.enveloppe')) ouvrir(); });
+  $('enveloppe').addEventListener('click', e => { if (e.target.closest('.porte, .medaillon')) ouvrir(); });
 
   /* ----- Compte à rebours ----- */
   const unites = {};
@@ -44,7 +44,7 @@
 
   /* ----- Calendrier ----- */
   const format = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const details = `Fallou Dioum & Amy Gueye ont la joie de vous inviter à leur mariage, à partir de 16 h 30.\n${location.href.split('#')[0]}`;
+  const details = `El Fallou Dioum & Amy Gueye ont la joie de vous inviter à leur mariage, à partir de 16 h 30.\n${location.href.split('#')[0]}`;
   $('agenda-google').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
     action: 'TEMPLATE', text: TITRE, dates: `${format(DEBUT)}/${format(FIN)}`, location: LIEU, details
   });
