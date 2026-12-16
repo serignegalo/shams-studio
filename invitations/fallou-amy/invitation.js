@@ -70,14 +70,12 @@
   /* ----- Confirmation de présence ----- */
   const form = $('formulaire');
   const erreur = $('formulaire-erreur');
-  const nombre = form.querySelector('.nombre');
-  form.addEventListener('change', () => { nombre.hidden = form.present.value === 'non'; });
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
     erreur.hidden = true;
     const champs = Object.fromEntries(new FormData(form));
-    const manque = !champs.nom?.trim() ? 'votre nom' : !champs.telephone?.trim() ? 'votre téléphone' : !champs.present ? 'si vous serez présent·e' : '';
+    const manque = !champs.nom?.trim() ? 'votre nom' : !champs.present ? 'si vous serez présent·e' : '';
     if (manque) { erreur.textContent = `Merci d’indiquer ${manque}.`; erreur.hidden = false; return; }
     if (!API) { erreur.textContent = 'L’envoi n’est pas disponible pour le moment.'; erreur.hidden = false; return; }
     const bouton = form.querySelector('[type="submit"]');
@@ -87,7 +85,7 @@
       const rep = await fetch(API, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // évite le pré-vol CORS d'Apps Script
-        body: JSON.stringify({ type: 'presence', g: ALBUM, ...champs, nombre: champs.present === 'non' ? '0' : champs.nombre })
+        body: JSON.stringify({ type: 'presence', g: ALBUM, ...champs })
       });
       const r = await rep.json();
       if (r.erreur) throw new Error(r.erreur);

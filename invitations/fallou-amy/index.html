@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Pinyon+Script&family=Jost:wght@300;400;500&family=Amiri&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="invitation.css?v=3">
+<link rel="stylesheet" href="invitation.css?v=4">
 </head>
 <body class="fermee">
 
@@ -41,7 +41,7 @@
 
     <p class="annonce">Nous avons la joie de vous annoncer notre mariage</p>
     <h1 class="noms"><span>El Fallou</span><i>&amp;</i><span>Amy</span></h1>
-    <p class="noms-complets">El Fallou Dioum &amp; Amy Gueye</p>
+    <p class="noms-complets">Monsieur et Madame Dioum</p>
 
     <div class="date-bloc">
       <span>Samedi</span>
@@ -88,7 +88,7 @@
         <span class="info-valeur">Cité Fadia, derrière le Lycée LPA</span>
       </li>
     </ul>
-    <a class="bouton" href="https://www.google.com/maps/search/?api=1&amp;query=Cit%C3%A9%20Fadia%20Lyc%C3%A9e%20LPA%20Dakar" target="_blank" rel="noopener">Voir sur Google Maps</a>
+    <a class="bouton" href="https://maps.google.com/?q=14.761450,-17.425356" target="_blank" rel="noopener">Voir sur Google Maps</a>
   </section>
 
   <section class="section section-sable" id="moments">
@@ -117,8 +117,6 @@
     <form class="formulaire" id="formulaire" novalidate>
       <label class="piege" aria-hidden="true">Ne pas remplir <input name="site" tabindex="-1" autocomplete="off"></label>
       <label>Nom complet<input name="nom" required autocomplete="name" maxlength="120"></label>
-      <label>Téléphone<input name="telephone" type="tel" required autocomplete="tel" maxlength="40"></label>
-      <label>E-mail (facultatif)<input name="email" type="email" autocomplete="email" maxlength="120"></label>
       <fieldset>
         <legend>Serez-vous présent·e ?</legend>
         <div class="choix-groupe">
@@ -126,11 +124,6 @@
           <label class="choix"><input type="radio" name="present" value="non"> Malheureusement non</label>
         </div>
       </fieldset>
-      <label class="nombre">Nombre de personnes (vous compris)
-        <select name="nombre">
-          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
-        </select>
-      </label>
       <label>Un mot pour les mariés (facultatif)<textarea name="message" rows="3" maxlength="1000"></textarea></label>
       <p class="formulaire-erreur" id="formulaire-erreur" role="alert" hidden></p>
       <button class="bouton" type="submit">Confirmer ma présence</button>
@@ -146,6 +139,6 @@
 </footer>
 
 <script src="../../galeries/config.js?v=2"></script>
-<script src="invitation.js?v=2"></script>
+<script src="invitation.js?v=3"></script>
 </body>
 </html>
