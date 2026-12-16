@@ -327,6 +327,10 @@ h2{font-size:clamp(28px,4vw,42px);margin-bottom:16px;}
   .burger{display:flex;}
   .form-row{flex-direction:column;}
   .services-grid,.gallery{grid-template-columns:1fr 1fr;}
+  /* Hero épuré sur mobile : on masque les textes, on garde les 2 boutons */
+  .hero .hero-sub,
+  .hero h1,
+  .hero .hero-text{display:none;}
 }
 @media(max-width:480px){
   .services-grid,.gallery{grid-template-columns:1fr;}
