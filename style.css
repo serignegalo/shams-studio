@@ -331,6 +331,8 @@ h2{font-size:clamp(28px,4vw,42px);margin-bottom:16px;}
   .hero .hero-sub,
   .hero h1,
   .hero .hero-text{display:none;}
+  /* Logo réduit de moitié sur mobile */
+  .logo img{height:21px;}
 }
 @media(max-width:480px){
   .services-grid,.gallery{grid-template-columns:1fr;}
