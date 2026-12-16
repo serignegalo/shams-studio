@@ -122,6 +122,15 @@ h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(
 .info-titre{font-size:11px;font-weight:500;letter-spacing:4px;text-transform:uppercase;color:var(--or-fonce)}
 .info-valeur{font-family:var(--display);font-size:19px;line-height:1.35;color:var(--encre)}
 
+/* Numéros à appeler */
+.contacts{max-width:620px;margin:40px auto 0!important;padding-top:34px;border-top:1px solid var(--trait)}
+.contacts-titre{font-family:var(--display);font-style:italic;font-size:26px;color:var(--emeraude);margin-bottom:6px}
+.contacts .texte{margin-bottom:20px}
+.contacts-liste{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.tel{display:inline-flex;align-items:center;gap:9px;padding:11px 20px 11px 12px;border:1px solid var(--trait);border-radius:999px;background:var(--blanc);color:var(--encre);text-decoration:none;font-weight:400;font-size:16px;letter-spacing:.5px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:.2s}
+.tel svg{width:30px;height:30px;padding:7px;border-radius:50%;background:var(--emeraude);fill:none;stroke:var(--champagne);stroke-width:1.6;stroke-linejoin:round}
+.tel:hover{border-color:var(--champagne);background:#fff}
+
 /* ---------- Photos : deux ronds et un ovale ---------- */
 .photos{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;gap:clamp(12px,3vw,28px);margin-top:16px}
 .photos img{width:100%;object-fit:cover;border:6px solid var(--blanc);box-shadow:0 0 0 1px var(--champagne),0 16px 36px rgba(14,59,46,.15)}
@@ -129,6 +138,11 @@ h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(
 .photo-ovale{aspect-ratio:3/4.2;border-radius:50%}
 .photos .photo-rond:first-child{transform:translateY(-28px)}
 .photos .photo-rond:last-child{transform:translateY(28px)}
+
+.photos-duo{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(16px,4vw,40px);max-width:720px!important;margin-top:clamp(50px,8vw,80px)!important}
+.photos-duo img{width:100%;border:6px solid var(--blanc);box-shadow:0 0 0 1px var(--champagne),0 16px 36px rgba(14,59,46,.15)}
+.photo-arche{aspect-ratio:4/5;object-fit:cover;object-position:center 30%;border-radius:999px 999px 18px 18px}
+.photo-entiere{height:auto;border-radius:18px}
 
 /* ---------- Album ---------- */
 .carte-album{position:relative;max-width:640px;padding:clamp(48px,8vw,70px) clamp(22px,6vw,56px);border-radius:28px;background:var(--emeraude);color:var(--ivoire);overflow:hidden}
@@ -168,6 +182,10 @@ h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(
   .photos{grid-template-columns:1fr 1fr;gap:16px}
   .photos .photo-ovale{order:-1;grid-column:1/-1;width:72%;margin:0 auto}
   .photos .photo-rond:first-child,.photos .photo-rond:last-child{transform:none}
+  .photos-duo{grid-template-columns:1fr;gap:28px}
+  .photo-arche{width:82%!important;margin:0 auto}
+  .photo-entiere{width:78%!important;margin:0 auto}
+  .tel{width:100%;max-width:290px;justify-content:center}
   .bouton{padding:13px 22px;letter-spacing:2px}
   .medaillon{width:112px;height:112px}
   .medaillon span{font-size:25px}
