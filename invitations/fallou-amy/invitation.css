@@ -193,6 +193,9 @@ h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(
 .photo-ovale{aspect-ratio:3/4.2;border-radius:50%}
 .photos .photo-rond:first-child{transform:translateY(-28px)}
 .photos .photo-rond:last-child{transform:translateY(28px)}
+/* Deux photos seulement : ovale + rond côte à côte */
+.photos:not(:has(>:nth-child(3))){grid-template-columns:1.25fr 1fr;max-width:600px}
+.photos:not(:has(>:nth-child(3))):not(:has(.photo-ovale)){grid-template-columns:1fr 1fr;max-width:520px}
 
 .photos-duo{display:grid;grid-template-columns:1fr;justify-items:center;max-width:380px!important;margin-top:clamp(50px,8vw,80px)!important}
 .photos-duo img{width:100%;border:6px solid var(--blanc);box-shadow:0 0 0 1px var(--champagne),0 16px 36px rgba(14,59,46,.15)}
@@ -236,6 +239,7 @@ h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(
   .photos{grid-template-columns:1fr 1fr;gap:16px}
   .photos .photo-ovale{order:-1;grid-column:1/-1;width:72%;margin:0 auto}
   .photos .photo-rond:first-child,.photos .photo-rond:last-child{transform:none}
+  .photos:has(.photo-ovale):not(:has(>:nth-child(3))) .photo-rond{grid-column:1/-1;width:56%;margin:0 auto}
   .photo-arche{width:82%!important;margin:0 auto}
   .tel{width:100%;max-width:290px;justify-content:center}
   .bouton{padding:13px 22px;letter-spacing:2px}
