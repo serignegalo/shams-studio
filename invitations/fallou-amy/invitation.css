@@ -178,6 +178,12 @@ h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(
 .info-valeur{font-family:var(--display);font-size:19px;line-height:1.35;color:var(--encre)}
 
 /* Numéros à appeler */
+/* Trajet : Google Maps et Yango */
+.trajet{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.bouton-yango{background:var(--champagne);border-color:var(--champagne);color:var(--emeraude)}
+.bouton-yango:hover{background:#e6cd9c;border-color:#e6cd9c}
+.bouton-yango svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.trajet-note{margin-top:16px!important;font-size:15px;color:var(--gris)}
 .contacts{max-width:620px;margin:40px auto 0!important;padding-top:34px;border-top:1px solid var(--trait)}
 .contacts-titre{font-family:var(--display);font-style:italic;font-size:26px;color:var(--emeraude);margin-bottom:6px}
 .contacts .texte{margin-bottom:20px}
@@ -233,6 +239,13 @@ h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(
 .pied-noms{font-family:var(--pinceau);font-style:normal;font-size:46px;color:var(--ivoire);line-height:1.2;margin-bottom:8px}
 .pied a{color:var(--champagne)}
 
+/* ---------- Musique ---------- */
+.musique{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;width:212px;padding:6px;border-radius:18px;background:var(--emeraude);box-shadow:0 0 0 1px var(--champagne),0 16px 36px rgba(14,59,46,.35)}
+.musique-lecteur{width:200px;height:200px;border-radius:12px;overflow:hidden;background:#000}
+.musique-lecteur iframe{display:block;width:200px;height:200px;border:0}
+.musique-fermer{display:block;width:100%;padding:10px 0 6px;color:var(--champagne);font-size:14px}
+.musique-note{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;width:48px;height:48px;border-radius:50%;background:var(--emeraude);color:var(--champagne);font-size:22px;line-height:1;box-shadow:0 0 0 1px var(--champagne),0 10px 24px rgba(14,59,46,.3)}
+
 @media (max-width:640px){
   .infos{grid-template-columns:1fr}
   .infos li{border-radius:120px 120px 18px 18px;padding:30px 16px 22px}
@@ -242,6 +255,7 @@ h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(
   .photos:has(.photo-ovale):not(:has(>:nth-child(3))) .photo-rond{grid-column:1/-1;width:56%;margin:0 auto}
   .photo-arche{width:82%!important;margin:0 auto}
   .tel{width:100%;max-width:290px;justify-content:center}
+  .trajet .bouton{width:100%;max-width:290px}
   .bouton{padding:13px 22px;letter-spacing:2px}
   .medaillon{width:112px;height:112px}
   .medaillon span{font-size:25px}
