@@ -359,8 +359,15 @@
      ========================================================= */
   async function pageCollections() {
     const grille = $('#collections');
-    try {
-      const liste = await api.collections();
+    // Google met une à plusieurs secondes à répondre : on montre tout de suite la liste de
+    // la dernière visite, puis on la remplace seulement si quelque chose a changé.
+    const CLE = 'liste_galeries';
+    const essentiel = liste => JSON.stringify(liste.map(g => [g.lien, g.titre, g.date, g.lieu, g.protege, g.couverture?.id]));
+    const memoire = DEMO ? null : lireStockage(CLE, null);
+    let affichee = '';
+
+    function afficher(liste) {
+      affichee = essentiel(liste);
       if (!liste.length) {
         grille.innerHTML = '<p class="etat">Aucune galerie publique pour le moment.</p>';
         return;
@@ -378,7 +385,20 @@
         const img = carte.querySelector('img');
         if (img) chargeur.charger(img, liste[i].couverture, image.largeurPour(carte.offsetWidth || 400));
       });
+    }
+
+    if (Array.isArray(memoire?.liste) && memoire.liste.length) {
+      // Les adresses signées des miniatures expirent après quelques heures : au-delà,
+      // on passe par l'identifiant de la photo.
+      const perimee = Date.now() - memoire.le > 2 * 3600 * 1000;
+      afficher(memoire.liste.map(g => perimee && g.couverture ? { ...g, couverture: { ...g.couverture, t: '' } } : g));
+    }
+    try {
+      const liste = await api.collections();
+      if (!DEMO) ecrireStockage(CLE, { le: Date.now(), liste });
+      if (essentiel(liste) !== affichee) afficher(liste);
     } catch (err) {
+      if (affichee) return; // la liste de la dernière visite reste utilisable
       grille.innerHTML = `<p class="etat">Impossible de charger les galeries pour le moment.<br><a href="${lienWhatsapp('Bonjour Shams Studio, je n’arrive pas à ouvrir les galeries.')}">Nous écrire sur WhatsApp</a></p>`;
     }
   }
